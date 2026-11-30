@@ -5,7 +5,6 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) y microservicio REST (Spri
 **Asignatura:** DSY1105 – Desarrollo de Aplicaciones Móviles
 **Evaluación:** Parcial 4 – Encargo (avance del Examen Final Transversal)
 
----
 
 ## 1. Nombre del proyecto
 
@@ -21,17 +20,17 @@ Los docentes de ESFOCAR (Escuela de Formación de Carabineros) revisan trabajos 
 
 | Nombre | Rol principal | Usuario GitHub |
 |---|---|---|
-| ✏️ Nombre Apellido | ✏️ Ej: Backend (Spring Boot) | ✏️ @usuario |
-| ✏️ Nombre Apellido | ✏️ Ej: App móvil (Compose) | ✏️ @usuario |
+| Sofía Arancibia | Backend (Spring Boot) | sarancibia0207 |
+| Martín Sanchez| App móvil (Compose) | MartisonicLuL |
 
-**Sección / Docente:** ✏️ COMPLETAR
-**Equipo N°:** ✏️ COMPLETAR
+**Sección / Docente:** 006D Fabian Carvacho
+**Equipo N°:** 1
 
 ### Repositorios y planificación
 
 | Recurso | Enlace |
 |---|---|
-| Repositorio del microservicio (este) | ✏️ https://github.com/... |
+| Repositorio del microservicio | ✏️ https://github.com/... |
 | Repositorio de la app móvil | ✏️ https://github.com/... |
 | Tablero Trello | ✏️ https://trello.com/b/... |
 
@@ -51,8 +50,6 @@ Los docentes de ESFOCAR (Escuela de Formación de Carabineros) revisan trabajos 
 - **Usuario demo** creado automáticamente al iniciar el servidor.
 
 ### App móvil
-
-✏️ COMPLETAR según las pantallas de la app. Ejemplo:
 
 - Inicio de sesión y registro de docentes.
 - Carga de documentos desde el dispositivo.
@@ -169,15 +166,13 @@ POST /api/rubricas
 
 ### 4.2 API externa
 
-✏️ **COMPLETAR** con la API que consume la app. Plantilla:
-
 | Dato | Detalle |
 |---|---|
-| Nombre | ✏️ Ej: API de feriados de Chile |
-| URL base | ✏️ https://... |
-| Endpoint usado | ✏️ `GET /...` |
+| Nombre | API de feriados de Chile |
+| URL base | https://... |
+| Endpoint usado | `GET /...` |
 | Se consume con | Retrofit |
-| Dónde se muestra | ✏️ Pantalla de inicio / tarjeta de ... |
+| Dónde se muestra | Pantalla de inicio / tarjeta de ... |
 
 ---
 
@@ -194,7 +189,7 @@ POST /api/rubricas
 
 ```bash
 # 1. Clonar el repositorio
-git clone ✏️ <URL_DEL_REPOSITORIO>
+git clone <URL_DEL_REPOSITORIO>
 cd Esfocar
 
 # 2. Ejecutar (Windows)
@@ -256,21 +251,17 @@ Con el servidor corriendo, abrir `http://localhost:8080/h2-console` e ingresar:
 
 Desde Android Studio: clic derecho sobre `app/src/test` → *Run Tests* (o *Run with Coverage* para ver el porcentaje).
 
-✏️ **COMPLETAR:** porcentaje de cobertura obtenido y captura.
-
 ---
 
 ## 6. APK firmado y llave `.jks`
 
 | Elemento | Ubicación en el repositorio de la app |
 |---|---|
-| APK firmado (release) | ✏️ `app/release/app-release.apk` |
-| Llave de firma | ✏️ `key-esfocar` (archivo `.jks`) |
-| Configuración de firma | ✏️ `app/build.gradle.kts` (bloque `signingConfigs`) |
+| APK firmado (release) | `app/release/app-release.apk` |
+| Llave de firma | `key-esfocar` (archivo `.jks`) |
+| Configuración de firma | `app/build.gradle.kts` (bloque `signingConfigs`) |
 
 ### Capturas
-
-✏️ **COMPLETAR** con imágenes dentro de una carpeta `docs/` y enlazarlas así:
 
 ```markdown
 ![APK firmado](docs/apk-firmado.png)
@@ -337,3 +328,6 @@ src/test/java/com/example/Esfocar/
 
 - El proyecto es un **avance** que será mejorado e integrado para el Examen Final Transversal (EFT).
 - No se realizan cambios en el repositorio después de la fecha límite de entrega.
+=======
+Proyecto desarrollado en Android Studio en lenguaje Kotlin para la EA2 de Desarrollo de Aplicaciones colaborando junto a la Escuela de Formación de Carabineros
+>>>>>>> 17d8181e3d7fac3ccbc578c93c0c5d708fa3bc49
