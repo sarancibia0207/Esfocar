@@ -5,8 +5,6 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) y microservicio REST (Spri
 **Asignatura:** DSY1105 – Desarrollo de Aplicaciones Móviles
 **Evaluación:** Parcial 4 – Encargo (avance del Examen Final Transversal)
 
-> ✏️ **COMPLETAR:** los campos marcados con este símbolo dependen de ustedes (nombres, enlaces, capturas).
-
 ---
 
 ## 1. Nombre del proyecto
