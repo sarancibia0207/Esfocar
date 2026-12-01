@@ -1,333 +1,139 @@
-# Esfocar
+# Esfocar – App móvil
 
-Aplicación móvil Android (Kotlin + Jetpack Compose) y microservicio REST (Spring Boot) para la gestión y evaluación de documentos académicos de docentes de ESFOCAR.
+Aplicación móvil Android (Kotlin + Jetpack Compose) que consume un microservicio propio en Spring Boot y una API externa, para la gestión y evaluación de documentos académicos de docentes de ESFOCAR.
 
 **Asignatura:** DSY1105 – Desarrollo de Aplicaciones Móviles
 **Evaluación:** Parcial 4 – Encargo (avance del Examen Final Transversal)
-
 
 ## 1. Nombre del proyecto
 
 **Esfocar** – Sistema de evaluación de documentos para docentes.
 
-### Contexto del problema
-
-Los docentes de ESFOCAR (Escuela de Formación de Carabineros) revisan trabajos de alumnos en formato digital (PDF, Word, etc.), los califican con notas de 1.0 a 7.0 y registran observaciones. Hoy ese proceso es manual y disperso. Esfocar centraliza la carga de documentos, la calificación por alumno, las observaciones y las rúbricas de evaluación en una sola aplicación, con los datos guardados en un servidor propio.
-
----
+**Contexto:** los docentes de ESFOCAR revisan trabajos de alumnos en formato digital (PDF, Word), los califican con notas de 1.0 a 7.0 y registran observaciones. Hoy ese proceso es manual y disperso. Esfocar centraliza la carga de documentos, la calificación por alumno, las observaciones y las rúbricas de evaluación en una sola aplicación, con los datos guardados en un servidor propio.
 
 ## 2. Integrantes
 
 | Nombre | Rol principal | Usuario GitHub |
 |---|---|---|
 | Sofía Arancibia | Backend (Spring Boot) | sarancibia0207 |
-| Martín Sanchez| App móvil (Compose) | MartisonicLuL |
+| Martín Sanchez | App móvil (Compose) | MartisonicLuL |
 
-**Sección / Docente:** 006D Fabian Carvacho
-**Equipo N°:** 1
-
-### Repositorios y planificación
+**Sección / Docente:** 006D Fabian Carvacho · **Equipo N°:** 1
 
 | Recurso | Enlace |
 |---|---|
-| Repositorio del microservicio | ✏️ https://github.com/... |
 | Repositorio de la app móvil | ✏️ https://github.com/... |
+| Repositorio del microservicio | ✏️ https://github.com/... |
 | Tablero Trello | ✏️ https://trello.com/b/... |
-
----
 
 ## 3. Funcionalidades
 
-### Microservicio (este repositorio)
-
-- **Usuarios (docentes):** registro, inicio de sesión, consulta, actualización de perfil docente y eliminación.
-- **Seguridad básica:** contraseñas almacenadas con **BCrypt** (nunca en texto plano) y **nunca devueltas** en las respuestas JSON.
-- **Documentos:** CRUD completo. Cada documento guarda alumno, nota, nota guardada y observación.
-- **Validación de notas:** el servidor rechaza notas fuera del rango 1.00 – 7.00 o con formato inválido.
-- **Rúbricas:** CRUD completo con sus criterios (nombre, indicador, puntaje, porcentaje).
-- **Validaciones de datos:** correo con formato válido, contraseña de mínimo 8 caracteres, campos obligatorios, correos y documentos duplicados.
-- **Base de datos persistente** H2 en archivo, con consola web para inspeccionarla.
-- **Usuario demo** creado automáticamente al iniciar el servidor.
-
-### App móvil
-
-- Inicio de sesión y registro de docentes.
-- Carga de documentos desde el dispositivo.
-- Ingreso de alumno, nota y observación por documento.
-- Gestión de rúbricas y criterios.
-- Perfil del docente.
-- Consumo de API externa: ✏️ describir qué muestra y en qué pantalla.
-
----
+- **Inicio de sesión y registro** de docentes contra el microservicio (contraseñas con BCrypt en el servidor).
+- **Documentos (CRUD):** cargar un PDF/Word desde el dispositivo, listarlos, abrirlos, calificarlos y eliminarlos. Se guardan en el microservicio.
+- **Calificación:** alumno, nota (1.00–7.00, validada en app y servidor) y observación por documento.
+- **Rúbricas (CRUD):** crear, editar y eliminar rúbricas con sus criterios (nombre, indicador, puntaje y porcentaje; los porcentajes deben sumar 100%).
+- **Perfil docente:** ver y editar la ficha (se guarda en el servidor). La foto de perfil se guarda solo en el dispositivo.
+- **API externa:** tarjeta "Próximos feriados (Chile)" en la pantalla de inicio. Si la API externa falla, el resto de la app sigue funcionando.
 
 ## 4. Endpoints utilizados
 
-**URL base del microservicio:** `http://localhost:8080`
-
 ### 4.1 Microservicio propio (Spring Boot)
 
-#### Usuarios – `/api/usuarios`
+URL base configurable en `gradle.properties` → `ESFOCAR_API_URL`.
 
-| Método | Ruta | Descripción | Respuestas |
-|---|---|---|---|
-| GET | `/api/usuarios` | Lista todos los usuarios | 200 |
-| GET | `/api/usuarios/{id}` | Obtiene un usuario | 200, 404 |
-| POST | `/api/usuarios` | Registra un docente | 201, 400, 409 |
-| POST | `/api/usuarios/login` | Inicia sesión | 200, 400, 401 |
-| PUT | `/api/usuarios/{id}/perfil` | Actualiza especialidad y departamento | 200, 404 |
-| DELETE | `/api/usuarios/{id}` | Elimina un usuario | 204, 404 |
+| Recurso | Método y ruta | Uso en la app |
+|---|---|---|
+| Usuarios | `POST /api/usuarios` | Registro |
+| | `POST /api/usuarios/login` | Inicio de sesión |
+| | `PUT /api/usuarios/{id}/perfil` | Editar ficha docente |
+| Documentos | `GET /api/documentos?usuarioId=` | Listar documentos del docente |
+| | `POST /api/documentos` | Cargar documento |
+| | `PUT /api/documentos/{id}` | Guardar nota / observación |
+| | `DELETE /api/documentos/{id}` | Eliminar documento |
+| Rúbricas | `GET /api/rubricas` | Listar |
+| | `POST /api/rubricas` | Crear |
+| | `PUT /api/rubricas/{id}` | Editar |
+| | `DELETE /api/rubricas/{id}` | Eliminar |
 
-Ejemplo de registro:
-
-```json
-POST /api/usuarios
-{
-  "nombre": "Ana Pérez",
-  "correo": "ana@esfocar.cl",
-  "password": "Clave12345"
-}
-```
-
-Ejemplo de login:
-
-```json
-POST /api/usuarios/login
-{
-  "correo": "demo@esfocar.cl",
-  "password": "Esfocar123"
-}
-```
-
-> La respuesta **no incluye** el campo `password`.
-
-#### Documentos – `/api/documentos`
-
-| Método | Ruta | Descripción | Respuestas |
-|---|---|---|---|
-| GET | `/api/documentos` | Lista documentos (opcional `?usuarioId=1`) | 200 |
-| GET | `/api/documentos/{id}` | Obtiene un documento | 200, 404 |
-| POST | `/api/documentos` | Crea un documento | 201, 400, 409 |
-| PUT | `/api/documentos/{id}` | Actualiza alumno, nota, observación | 200, 400, 404 |
-| DELETE | `/api/documentos/{id}` | Elimina un documento | 204, 404 |
-
-Ejemplo de creación:
-
-```json
-POST /api/documentos
-{
-  "uri": "content://media/documents/1",
-  "nombre": "Informe.pdf"
-}
-```
-
-Ejemplo de actualización:
-
-```json
-PUT /api/documentos/1
-{
-  "alumno": "Juan Soto",
-  "nota": "6,5",
-  "notaGuardada": "6.50",
-  "observacion": "Buen trabajo"
-}
-```
-
-#### Rúbricas – `/api/rubricas`
-
-| Método | Ruta | Descripción | Respuestas |
-|---|---|---|---|
-| GET | `/api/rubricas` | Lista rúbricas | 200 |
-| GET | `/api/rubricas/{id}` | Obtiene una rúbrica | 200, 404 |
-| POST | `/api/rubricas` | Crea una rúbrica con sus criterios | 201, 400 |
-| PUT | `/api/rubricas/{id}` | Actualiza nombre y criterios | 200, 400, 404 |
-| DELETE | `/api/rubricas/{id}` | Elimina una rúbrica | 204, 404 |
-
-Ejemplo:
-
-```json
-POST /api/rubricas
-{
-  "nombre": "Rúbrica Informe Final",
-  "criterios": [
-    { "nombre": "Ortografía", "indicador": "Sin faltas", "puntaje": 10, "porcentaje": 20 },
-    { "nombre": "Contenido", "indicador": "Cubre todos los temas", "puntaje": 10, "porcentaje": 80 }
-  ]
-}
-```
-
-#### Códigos de error
-
-| Código | Significado |
-|---|---|
-| 400 | Datos inválidos (campo obligatorio, correo mal escrito, nota fuera de rango) |
-| 401 | Credenciales incorrectas |
-| 404 | El recurso no existe |
-| 409 | Duplicado (correo o documento ya registrado) |
+El detalle completo (JSON de ejemplo y códigos de error) está en el README del repositorio del microservicio.
 
 ### 4.2 API externa
 
 | Dato | Detalle |
 |---|---|
-| Nombre | API de feriados de Chile |
-| URL base | https://... |
-| Endpoint usado | `GET /...` |
-| Se consume con | Retrofit |
-| Dónde se muestra | Pantalla de inicio / tarjeta de ... |
-
----
+| Nombre | Nager.Date – feriados públicos |
+| URL base | https://date.nager.at/ |
+| Endpoint usado | `GET /api/v3/PublicHolidays/{año}/CL` |
+| Se consume con | Retrofit (`FeriadosApi`) |
+| Dónde se muestra | Pantalla de inicio, tarjeta "Próximos feriados (Chile)" |
 
 ## 5. Pasos para ejecutar
 
-### Requisitos
+1. **Levantar el microservicio** (Java 17+): en el repo del microservicio ejecutar `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`). Debe quedar en `http://localhost:8080`.
+2. Abrir este proyecto en **Android Studio** y sincronizar Gradle.
+3. Revisar `ESFOCAR_API_URL` en `gradle.properties`:
 
-- **Java 17** o superior (`java -version`)
-- Conexión a internet la primera vez (descarga dependencias)
-- No necesitas instalar Maven: el proyecto incluye `mvnw`
-- Para la app: Android Studio y un emulador o dispositivo físico
-
-### 5.1 Ejecutar el microservicio
-
-```bash
-# 1. Clonar el repositorio
-git clone <URL_DEL_REPOSITORIO>
-cd Esfocar
-
-# 2. Ejecutar (Windows)
-mvnw.cmd spring-boot:run
-
-#    Ejecutar (Mac / Linux)
-./mvnw spring-boot:run
-```
-
-El servidor queda disponible en `http://localhost:8080`. Debe aparecer en consola una línea con `Started EsfocarApplication`.
-
-**Usuario demo** (se crea automáticamente):
-
-| Correo | Contraseña |
-|---|---|
-| `demo@esfocar.cl` | `Esfocar123` |
-
-### 5.2 Ejecutar las pruebas unitarias del microservicio
-
-```bash
-mvnw.cmd test          # Windows
-./mvnw test            # Mac / Linux
-```
-
-Resultado esperado: `BUILD SUCCESS` y `Failures: 0, Errors: 0`.
-
-Las pruebas usan Mockito y MockMvc, y una base de datos H2 **en memoria**, por lo que no afectan los datos reales.
-
-### 5.3 Ver la base de datos
-
-Con el servidor corriendo, abrir `http://localhost:8080/h2-console` e ingresar:
-
-| Campo | Valor |
-|---|---|
-| JDBC URL | `jdbc:h2:file:./data/esfocardb` |
-| User Name | `sa` |
-| Password | *(vacío)* |
-
-> La BD se guarda en la carpeta `data/` (excluida de Git). Para reiniciarla desde cero, detén el servidor y borra esa carpeta.
-
-### 5.4 Ejecutar la app móvil
-
-1. Abrir el proyecto de la app en Android Studio.
-2. Verificar la dirección del servidor en `RetrofitClient.kt`:
-
-   | Dónde corre la app | Dirección |
+   | Dónde corre la app | Valor |
    |---|---|
    | Emulador de Android Studio | `http://10.0.2.2:8080/` |
-   | Celular físico (misma red WiFi) | `http://IP_DE_TU_PC:8080/` |
+   | Celular físico (misma WiFi) | `http://IP_DE_TU_PC:8080/` (IP con `ipconfig`; permitir el puerto 8080 en el firewall) |
 
-   Para conocer la IP de tu PC en Windows: `ipconfig` → "Dirección IPv4".
-3. **Levantar primero el microservicio** (paso 5.1).
-4. Ejecutar la app con ▶ *Run*.
-5. Iniciar sesión con el usuario demo.
+4. Ejecutar la app con ▶ *Run* e iniciar sesión con el usuario demo:
+   `demo@esfocar.cl` / `Esfocar123`.
 
-> En celular físico, permitir el puerto 8080 en el firewall de Windows y mantener PC y celular en la misma red.
+> La app necesita el microservicio encendido para iniciar sesión y trabajar con documentos y rúbricas. Para la API externa necesita internet.
 
-### 5.5 Ejecutar las pruebas unitarias de la app
+### Pruebas unitarias
 
-Desde Android Studio: clic derecho sobre `app/src/test` → *Run Tests* (o *Run with Coverage* para ver el porcentaje).
+Desde Android Studio: clic derecho sobre `app/src/test` → *Run Tests* (o *Run with Coverage* para ver el porcentaje). También: `./gradlew testDebugUnitTest`.
 
----
+Las pruebas (JUnit + MockK + kotlinx-coroutines-test) cubren `EsfocarViewModel`, los repositorios, el consumo de la API externa, el manejo de errores y los mapeos de modelos. Los Composables (UI) no se incluyen en la cobertura de lógica.
+
+✏️ Captura de cobertura: `docs/cobertura.png`
 
 ## 6. APK firmado y llave `.jks`
 
-| Elemento | Ubicación en el repositorio de la app |
+| Elemento | Ubicación |
 |---|---|
 | APK firmado (release) | `app/release/app-release.apk` |
-| Llave de firma | `key-esfocar` (archivo `.jks`) |
-| Configuración de firma | `app/build.gradle.kts` (bloque `signingConfigs`) |
+| Llave de firma | `esfocar-key.jks` (raíz del proyecto) |
+| Configuración de firma | `app/build.gradle.kts` (bloque `signingConfigs`) y `gradle.properties` (`ESFOCAR_STORE_PASSWORD`, `ESFOCAR_KEY_ALIAS`, `ESFOCAR_KEY_PASSWORD`) |
 
-### Capturas
+Generar el APK: `./gradlew assembleRelease` (o *Build > Generate Signed App Bundle / APK*). Verificar la firma: `apksigner verify --print-certs app/release/app-release.apk`.
+
+✏️ Capturas: `docs/apk-firmado.png` y `docs/jks.png`
 
 ```markdown
 ![APK firmado](docs/apk-firmado.png)
 ![Llave jks](docs/jks.png)
 ```
 
-### Cómo se generó el APK
-
-1. Android Studio → **Build > Generate Signed App Bundle / APK**
-2. Seleccionar **APK** → *Next*
-3. Elegir la llave `.jks` (o crearla con *Create new...*), ingresar contraseñas y alias
-4. Seleccionar la variante **release** → *Create*
-5. El archivo queda en `app/release/`
-
----
-
 ## Arquitectura
 
 ```
-┌────────────────────┐      HTTP / JSON      ┌─────────────────────────┐
-│  App Android       │  ───────────────────▶ │  Microservicio          │
-│  Kotlin + Compose  │       Retrofit        │  Spring Boot 4          │
-│  ViewModel + Repo  │  ◀─────────────────── │  Controller → Service   │
-└────────────────────┘                       │  → Repository → H2      │
-          │                                  └─────────────────────────┘
+┌────────────────────┐   HTTP / JSON (Retrofit)   ┌─────────────────────────┐
+│  App Android       │ ─────────────────────────▶ │  Microservicio          │
+│  Compose           │                            │  Spring Boot            │
+│  ViewModel         │ ◀───────────────────────── │  Controller → Service   │
+│  Repository        │                            │  → Repository → H2      │
+└────────────────────┘                            └─────────────────────────┘
           │ Retrofit
           ▼
 ┌────────────────────┐
-│  API externa       │
+│  API externa       │  (feriados de Chile)
+│  Nager.Date        │
 └────────────────────┘
 ```
 
-### Estructura del microservicio
-
 ```
-src/main/java/com/example/Esfocar/
-├── config/        SeguridadConfig (BCrypt), DatosIniciales (usuario demo)
-├── controller/    UsuarioController, DocumentoController, RubricaController
-├── dto/           LoginRequest, PerfilRequest
-├── model/         Usuario, Documento, Rubrica, Criterio (entidades JPA)
-├── repository/    Interfaces Spring Data JPA
-└── service/       Lógica de negocio y validaciones
-
-src/test/java/com/example/Esfocar/
-├── controller/    Pruebas con MockMvc
-└── service/       Pruebas con Mockito
+app/src/main/java/com/example/esfocar/
+├── MainActivity.kt        Pantallas Compose
+├── data/                  EsfocarApi, FeriadosApi, RetrofitClient, repositorios, manejo de errores
+├── model/                 Documento, Rubrica, Criterio, Usuario, DTOs
+└── ui/theme/              Tema y EsfocarViewModel
 ```
-
-### Tecnologías
-
-| Capa | Tecnología |
-|---|---|
-| Microservicio | Java 17, Spring Boot 4.2, Spring Data JPA, Bean Validation |
-| Base de datos | H2 (modo archivo) |
-| Seguridad | BCrypt (`spring-security-crypto`) |
-| Pruebas backend | JUnit 5, Mockito, MockMvc |
-| App móvil | Kotlin, Jetpack Compose, Retrofit, Coroutines |
-| Pruebas app | JUnit, MockK, kotlinx-coroutines-test |
-| Colaboración | GitHub y Trello |
-
----
 
 ## Notas
 
 - El proyecto es un **avance** que será mejorado e integrado para el Examen Final Transversal (EFT).
 - No se realizan cambios en el repositorio después de la fecha límite de entrega.
-=======
-Proyecto desarrollado en Android Studio en lenguaje Kotlin para la EA2 de Desarrollo de Aplicaciones colaborando junto a la Escuela de Formación de Carabineros
->>>>>>> 17d8181e3d7fac3ccbc578c93c0c5d708fa3bc49

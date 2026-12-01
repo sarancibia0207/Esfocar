@@ -1,0 +1,7 @@
+# Reglas R8 para la versión release.
+# Gson/Retrofit usan reflexión sobre los modelos: si R8 los renombra o los recorta,
+# el login y el resto de llamadas fallan SOLO en el APK release.
+-keepattributes Signature, InnerClasses, EnclosingMethod, *Annotation*
+-keep class com.example.esfocar.model.** { *; }
+-keep interface com.example.esfocar.data.EsfocarApi { *; }
+-keep interface com.example.esfocar.data.FeriadosApi { *; }

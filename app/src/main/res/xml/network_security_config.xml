@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  El microservicio de desarrollo corre en HTTP (sin cifrar) dentro de la red local
+  (emulador 10.0.2.2 o IP del PC), y Android bloquea HTTP por defecto.
+  En producción se debe usar HTTPS y quitar cleartextTrafficPermitted.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
